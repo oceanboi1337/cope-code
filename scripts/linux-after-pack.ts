@@ -22,7 +22,15 @@ interface AfterPackContext {
 export default async function afterPack(context: AfterPackContext): Promise<void> {
   await prepareServerCompileCache(context);
   await removeSharedWriteAccess(context.appOutDir);
-  const { minimum } = await scanGlibcNeeds(context.appOutDir);
+  const localDirectoryBuild =
+    process.env.T3CODE_LOCAL_DESKTOP_BUILD === "1" &&
+    context.targets.every((target) => target.name === "dir");
+  const header = (process.report.getReport() as { header: { glibcVersionRuntime?: string } })
+    .header;
+  const { minimum } = await scanGlibcNeeds(
+    context.appOutDir,
+    localDirectoryBuild ? header.glibcVersionRuntime : undefined,
+  );
   for (const target of context.targets) {
     if (target.name !== "deb") continue;
     if (!target.options || !Array.isArray(target.options.depends)) {

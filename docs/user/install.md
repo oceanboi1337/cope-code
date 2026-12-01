@@ -59,6 +59,12 @@ Download from [GitHub Releases](https://github.com/pingdotgg/t3code/releases) or
 - **Linux AppImage**: `chmod +x ./T3-Code-*.AppImage && ./T3-Code-*.AppImage` (x86_64 and ARM64). `.deb` self-updates with a password prompt; update AUR packages via your AUR helper (`yay -Syu`).
 - **NixOS / Home Manager**: Add `pkgs.t3code` to `environment.systemPackages` or `home.packages` (`t3code-desktop` launches the app; `t3` is included). Update via Nix rather than the in-app updater.
 
+### Update T3 Cope from a local checkout on Linux
+
+In a checkout-linked installation, press **Alt** to reveal the menu bar, then choose **Help → Update from Local Git…**. Confirm the checkout path and keep the app open while it builds. The update includes uncommitted changes in that working tree. Quit and reopen T3 Cope from the application menu once the build succeeds. Build dependencies may need to be downloaded.
+
+To set up another checkout-linked launcher, run `bash scripts/update-local-desktop.sh` in the checkout with its desktop build prerequisites installed. Configure the launcher to set `T3COPE_LOCAL_CHECKOUT` to the absolute checkout path, set `T3CODE_DISABLE_AUTO_UPDATE=true`, and run `$XDG_DATA_HOME/t3-cope-local/current/t3-cope` (the data directory defaults to `~/.local/share`). The build log is in `t3-cope-local/update.log` in the same data directory.
+
 ### The `t3` command
 
 The desktop app bundles `t3` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.

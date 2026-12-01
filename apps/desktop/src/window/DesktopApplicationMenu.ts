@@ -1,3 +1,5 @@
+import * as HostProcess from "@t3tools/shared/HostProcess";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -207,6 +209,60 @@ export const make = Effect.gen(function* () {
       ),
     );
   };
+
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const host = yield* HostProcess.Environment;
+  const localCheckout = environment.platform === "linux" ? host.T3COPE_LOCAL_CHECKOUT : undefined;
+  let buildingLocalUpdate = false;
+  const buildLocalUpdate = Effect.gen(function* () {
+    if (!localCheckout) return;
+    const dialog = yield* ElectronDialog.ElectronDialog;
+    if (buildingLocalUpdate) {
+      yield* dialog.showMessageBox({
+        type: "info",
+        message: m(msg("A local update is already running.")),
+      });
+      return;
+    }
+    buildingLocalUpdate = true;
+    try {
+      const { response } = yield* dialog.showMessageBox({
+        type: "question",
+        message: m(msg("Build T3 Cope from this local checkout?")),
+        detail: localCheckout,
+        buttons: [m(msg("Build update")), m(msg("Cancel"))],
+        cancelId: 1,
+      });
+      if (response !== 0) return;
+      const result = yield* spawner
+        .exitCode(
+          ChildProcess.make("bash", ["./scripts/update-local-desktop.sh"], {
+            cwd: localCheckout,
+            env: host,
+            stdout: "ignore",
+            stderr: "ignore",
+          }),
+        )
+        .pipe(Effect.result);
+      const installed = result._tag === "Success" && result.success === 0;
+      yield* dialog.showMessageBox({
+        type: installed ? "info" : "error",
+        message: installed
+          ? m(msg("Update installed. Quit T3 Cope and reopen it from the application menu."))
+          : m(msg("Local update failed.")),
+        ...(!installed
+          ? {
+              detail:
+                result._tag === "Failure"
+                  ? result.failure.message
+                  : `${host.XDG_DATA_HOME || environment.homeDirectory + "/.local/share"}/t3-cope-local/update.log`,
+            }
+          : {}),
+      });
+    } finally {
+      buildingLocalUpdate = false;
+    }
+  });
 
   const configure = Effect.gen(function* () {
     const checkForUpdatesClick = () => {
@@ -420,10 +476,15 @@ export const make = Effect.gen(function* () {
         role: "help",
         label: m(msg("Help", { $context: "menu bar title" })),
         submenu: [
-          {
-            label: m(msg("Check for Updates...")),
-            click: checkForUpdatesClick,
-          },
+          localCheckout
+            ? {
+                label: m(msg("Update from Local Git…")),
+                click: () => runMenuEffect("local-update", buildLocalUpdate),
+              }
+            : {
+                label: m(msg("Check for Updates...")),
+                click: checkForUpdatesClick,
+              },
         ],
       },
     );

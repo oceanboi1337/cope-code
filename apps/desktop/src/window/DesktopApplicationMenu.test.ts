@@ -140,6 +140,7 @@ const configureMenu = (
   }).pipe(
     Effect.provide(
       DesktopApplicationMenu.layer.pipe(
+        Layer.provide(NodeServices.layer),
         Layer.provideMerge(
           layerElectronMenu(
             applicationMenuTemplate,
@@ -395,6 +396,27 @@ describe("DesktopApplicationMenu", () => {
       assert.equal(yield* Deferred.await(selectedAction), "main-reload");
     }),
   );
+  it.effect("offers the configured local checkout in the Linux Help menu", () =>
+    Effect.gen(function* () {
+      const template = yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
+      const shownMessageBox = yield* Deferred.make<Electron.MessageBoxOptions>();
+      yield* configureMenu(
+        yield* Deferred.make<string>(),
+        template,
+        { platform: "linux" },
+        { shownMessageBox },
+      ).pipe(
+        Effect.provideService(HostProcess.Environment, { T3COPE_LOCAL_CHECKOUT: "/local fork" }),
+      );
+      const help = (yield* Deferred.await(template)).find((item) => item.role === "help");
+      if (!Array.isArray(help?.submenu)) throw new Error("Missing Help menu");
+      const update = help.submenu.find((item) => item.label === "Update from Local Git…");
+      if (!update?.click) throw new Error("Missing local update action");
+      update.click({} as Electron.MenuItem, undefined, {} as KeyboardEvent);
+      assert.equal((yield* Deferred.await(shownMessageBox)).detail, "/local fork");
+    }),
+  );
+
   it.effect("tells the user which update the menu check found", () =>
     Effect.gen(function* () {
       const dialog = yield* checkForUpdatesFromMacMenu({
