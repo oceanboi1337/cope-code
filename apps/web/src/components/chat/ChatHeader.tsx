@@ -17,13 +17,14 @@ import { ChevronDownIcon } from "lucide-react";
 import {
   memo,
   useEffect,
+  useId,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { isTrailingDoubleClick } from "../Sidebar.logic";
-import { Button } from "../ui/button";
+import { Switch } from "../ui/switch";
 import { KnowledgeLibrary } from "./KnowledgeLibrary";
 import { Badge } from "../ui/badge";
 import { MiddleTruncate } from "../ui/middle-truncate";
@@ -93,6 +94,7 @@ export const ChatHeader = memo(function ChatHeader({
   onFindInThread,
 }: ChatHeaderProps) {
   const gt = useGT();
+  const docsSwitchId = useId();
   const activeProjectName = activeProject?.isScratch ? gt("No project") : activeProject?.title;
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const interfaceFont = useClientSettings((settings) => settings.fontFamilySans);
@@ -418,25 +420,25 @@ export const ChatHeader = memo(function ChatHeader({
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
       {supportsKnowledge && isServerThread && canOperateThread && !activeThreadLinkOrigin ? (
-        <Button
-          size="sm"
-          variant={toolOverrides?.projectDocumentation ? "secondary" : "ghost"}
-          aria-pressed={toolOverrides?.projectDocumentation === true}
-          onClick={() =>
-            void setToolOverrides({
-              environmentId: activeThreadEnvironmentId,
-              input: {
-                threadId: activeThreadId,
-                toolOverrides: {
-                  ...toolOverrides,
-                  projectDocumentation: !toolOverrides?.projectDocumentation,
+        <div className="flex shrink-0 items-center gap-2">
+          <label htmlFor={docsSwitchId} className="cursor-pointer text-xs font-medium">
+            <T>Project docs</T>
+          </label>
+          <Switch
+            id={docsSwitchId}
+            size="sm"
+            checked={toolOverrides?.projectDocumentation === true}
+            onCheckedChange={(checked) =>
+              void setToolOverrides({
+                environmentId: activeThreadEnvironmentId,
+                input: {
+                  threadId: activeThreadId,
+                  toolOverrides: { ...toolOverrides, projectDocumentation: checked },
                 },
-              },
-            })
-          }
-        >
-          <T>Project docs</T>
-        </Button>
+              })
+            }
+          />
+        </div>
       ) : null}
       {supportsKnowledge && isServerThread && activeProject ? (
         <KnowledgeLibrary

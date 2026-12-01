@@ -9,9 +9,9 @@ test(
     const thread = await t3.thread({ project, title: "Release process", messages: ["Start"] });
     await browser.setViewport({ width: 1440, height: 900 });
     await t3.open(thread);
-    const toggle = screen.getByRole("button", "Project docs", { exact: true });
+    const toggle = screen.getByRole("switch", "Project docs", { exact: true });
     await toggle.tap();
-    await browser.locator('button[aria-pressed="true"]').getByText("Project docs").waitFor();
+    await browser.locator('[role="switch"][aria-checked="true"]').waitFor();
     await screen.getByRole("button", "Knowledge library").tap();
     await browser.locator('input[aria-label="Title"]').fill("Runbook");
     await browser
@@ -21,7 +21,7 @@ test(
     await screen.getByRole("button", "Remove", { exact: true }).waitFor();
     await app.screenshot("Saved project documentation");
     await t3.open(thread);
-    await browser.locator('button[aria-pressed="true"]').getByText("Project docs").waitFor();
+    await browser.locator('[role="switch"][aria-checked="true"]').waitFor();
     await screen.getByRole("button", "Knowledge library").tap();
     const options = browser.locator('select[aria-label="Saved entries"]');
     await expect.poll(() => options.textContent()).toContain("Runbook");
