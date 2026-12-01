@@ -1,3 +1,5 @@
+import { KnowledgeInput } from "@t3tools/contracts";
+import { ServerConfig } from "../../../config.ts";
 import {
   OrchestratorMcpEnvironmentTarget,
   ScheduledTaskId,
@@ -257,6 +259,16 @@ const SubmitOutputTool = Tool.make("t3_submit_output", {
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 export const ThreadToolkit = Toolkit.make(
+  Tool.make("local_knowledge", {
+    ...commandTool,
+    parameters: KnowledgeInput,
+    success: Schema.Array(Schema.String),
+    dependencies: [...commandTool.dependencies, ServerConfig],
+    description:
+      "Manage the local knowledge library for this chat. Save project documentation by source title using the actual document text. Save a reusable correction when the user corrects a recurring behavior. Corrections apply across projects: omit project specifics and secrets. Save replaces an existing title. List titles (100 per page), read passages (8 per page), or remove a title. Offset starts at zero.",
+  })
+    .annotate(Tool.Destructive, true)
+    .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients),
   ScheduledTaskRunTool,
   ThreadSearchTool,
   ThreadConfigureTool,

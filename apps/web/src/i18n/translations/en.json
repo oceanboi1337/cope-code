@@ -13295,5 +13295,18 @@
   "5fa1bf9356566f49": "Open the chat this capture came from and try again.",
   "fe58cbefbe807434": "Retry or remove failed file uploads before stashing this prompt",
   "987dc6b9898eff50": "Workflow run",
-  "cc33fdbe7deb587e": "Select a run first"
+  "cc33fdbe7deb587e": "Select a run first",
+  "f3f41faa487ae3c1": "Project docs",
+  "625ad62ac1ab874f": "Knowledge library",
+  "8e5106e092a3ac7c": "Could not access the knowledge library.",
+  "362199c3baf6dd51": "Saved entries",
+  "b575c45af381290d": "New entry",
+  "c3ea24ac809a5ed5": "Title",
+  "775a3976ba868128": "Content",
+  "0f31440949602034": "The entry limit is 128,000 characters.",
+  "f14de2d24f5e4c74": "Confirm removal",
+  "2c5674665579a329": "Remove",
+  "1f2eed422f7f4ced": "Knowledge library",
+  "db4d3e833f43864f": "Cross-project corrections",
+  "58be1fd8149a7d66": "Import a text or Markdown file"
 }

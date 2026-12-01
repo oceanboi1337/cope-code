@@ -13282,5 +13282,18 @@
   "5fa1bf9356566f49": "Abre el chat del que procede esta captura e inténtalo de nuevo.",
   "fe58cbefbe807434": "Reintenta o elimina las cargas de archivos fallidas antes de guardar este prompt",
   "987dc6b9898eff50": "Ejecución del flujo de trabajo",
-  "cc33fdbe7deb587e": "Selecciona primero una ejecución"
+  "cc33fdbe7deb587e": "Selecciona primero una ejecución",
+  "f3f41faa487ae3c1": "Documentación del proyecto",
+  "625ad62ac1ab874f": "Biblioteca de conocimiento",
+  "8e5106e092a3ac7c": "No se pudo acceder a la biblioteca de conocimiento.",
+  "362199c3baf6dd51": "Entradas guardadas",
+  "b575c45af381290d": "Nueva entrada",
+  "c3ea24ac809a5ed5": "Título",
+  "775a3976ba868128": "Contenido",
+  "0f31440949602034": "El límite por entrada es de 128.000 caracteres.",
+  "f14de2d24f5e4c74": "Confirmar eliminación",
+  "2c5674665579a329": "Eliminar",
+  "1f2eed422f7f4ced": "Biblioteca de conocimiento",
+  "db4d3e833f43864f": "Correcciones entre proyectos",
+  "58be1fd8149a7d66": "Importar un archivo de texto o Markdown"
 }

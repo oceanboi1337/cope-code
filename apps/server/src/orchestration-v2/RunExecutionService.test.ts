@@ -48,6 +48,7 @@ import * as TestClock from "effect/testing/TestClock";
 import { CodexAppServerRequestError } from "effect-codex-app-server/errors";
 import { SqlError, classifySqliteError } from "effect/sql/SqlError";
 
+import * as LocalKnowledge from "../knowledge/LocalKnowledge.ts";
 import { toPersistenceSqlError } from "../persistence/Errors.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as CheckpointService from "./CheckpointService.ts";
@@ -917,7 +918,7 @@ it.effect("rechecks run ownership immediately before calling the provider", () =
   }).pipe(Effect.provide(layerRunExecutionTest)),
 );
 
-it.effect("passes the thread's MCP app context to the provider under a safe key", () =>
+it.effect("passes retrieved references and MCP app context to the provider", () =>
   Effect.gen(function* () {
     const runExecution = yield* RunExecutionService.RunExecutionServiceV2;
     const started = yield* Deferred.make<ProviderAdapter.ProviderAdapterV2TurnInput>();
@@ -966,6 +967,8 @@ it.effect("passes the thread's MCP app context to the provider under a safe key"
     });
 
     const input = yield* Deferred.await(started);
+    assert.include(input.message.text, "Saved correction");
+    assert.include(input.message.text, "What is on my list?");
     assert.deepEqual(input.appContext, [
       {
         key: "mcp_app_turn-item_provider_codex_native-item_call-1",
@@ -978,6 +981,9 @@ it.effect("passes the thread's MCP app context to the provider under a safe key"
       RunExecutionService.layer.pipe(
         Layer.provide(
           Layer.mergeAll(
+            Layer.succeed(LocalKnowledge.TurnKnowledge, {
+              search: () => Effect.succeed(["Saved correction"]),
+            }),
             PreviewAgentActivity.layer,
             Layer.mock(McpAppModelContext.McpAppModelContext)({
               forThread: () =>

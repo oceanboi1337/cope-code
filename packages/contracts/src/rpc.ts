@@ -6,7 +6,12 @@ import {
   OrchestrationV2SearchThreadsResult,
 } from "./orchestrationV2.ts";
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
-import { AgentToolsList, AgentToolsListError, AgentToolsListInput } from "./agentTools.ts";
+import {
+  KnowledgeInput,
+  AgentToolsList,
+  AgentToolsListError,
+  AgentToolsListInput,
+} from "./agentTools.ts";
 import {
   McpAppCallToolInput,
   McpAppCallToolResult,
@@ -606,6 +611,7 @@ export const WS_METHODS = {
   serverGetConfig: "server.getConfig",
   serverGetNpmRelease: "server.getNpmRelease",
   serverRefreshProviders: "server.refreshProviders",
+  knowledgeManage: "knowledge.manage",
   toolsList: "tools.list",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
@@ -971,6 +977,12 @@ const WsServerCommitDesktopUpdateRpc = Rpc.make(WS_METHODS.serverCommitDesktopUp
   payload: DesktopUpdateCommitInput,
   success: ServerSelfUpdateResult,
   error: Schema.Union([ServerSelfUpdateError, EnvironmentAuthorizationError]),
+});
+
+const WsKnowledgeManage = Rpc.make(WS_METHODS.knowledgeManage, {
+  payload: Schema.Struct({ projectId: ProjectId, entry: KnowledgeInput }),
+  success: Schema.Array(Schema.String),
+  error: Schema.Union([AgentToolsListError, EnvironmentAuthorizationError]),
 });
 
 const WsToolsListRpc = Rpc.make(WS_METHODS.toolsList, {
@@ -2605,6 +2617,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerProbeRpc,
   WsServerGetConfigRpc,
   WsServerRefreshProvidersRpc,
+  WsKnowledgeManage,
   WsToolsListRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,

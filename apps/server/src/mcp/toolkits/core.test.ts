@@ -88,7 +88,15 @@ const decodeThreadSearchResult = Schema.decodeUnknownEffect(
   ThreadToolkit.tools.t3_thread_search.successSchema,
 );
 
-const layerThreadToolkit = McpHttpServer.layerThreadToolkit.pipe(
+const configuredThreadToolkit = McpHttpServer.layerThreadToolkit.pipe(
+  Layer.provide(
+    ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-knowledge-" }).pipe(
+      Layer.provide(NodeServices.layer),
+    ),
+  ),
+);
+
+const layerThreadToolkit = configuredThreadToolkit.pipe(
   Layer.provide(Layer.mock(ThreadSearch.ThreadSearch)({})),
   Layer.provide(Layer.mock(ScheduledTaskService.ScheduledTaskService)({})),
   Layer.provide(Layer.mock(PeerForwarding.PeerForwarding)({})),
@@ -142,6 +150,40 @@ it.effect("checks capability through the production registration", () =>
     expect(declaredFailure(result)).toMatchObject({ code: "capability_denied" });
     expect(result.isError).toBe(true);
     expect(result.structuredContent).toBeUndefined();
+  }).pipe(
+    Effect.provide(
+      layerThreadToolkit.pipe(
+        Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
+        Layer.provide(NodeCrypto.layer),
+        Layer.provide(McpToolAccessTestkit.liveThreadsLayer),
+      ),
+    ),
+  ),
+);
+
+it.effect("a full-access agent can save and retrieve a profile correction through MCP", () =>
+  Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    const entry = { collection: "corrections", title: "Package manager" };
+    const call = (args: Record<string, string>) =>
+      server
+        .callTool({ name: "local_knowledge", arguments: { ...entry, ...args } })
+        .pipe(
+          Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
+          Effect.provideService(McpSchema.McpServerClient, client),
+        );
+    const saved = yield* call({ action: "save", text: "Check the project lockfile." });
+    expect(saved.isError).not.toBe(true);
+    const loaded = yield* call({ action: "read" });
+    expect(loaded.isError).not.toBe(true);
+    expect(loaded.content).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: "text",
+          text: expect.stringContaining("Check the project lockfile."),
+        }),
+      ]),
+    );
   }).pipe(
     Effect.provide(
       layerThreadToolkit.pipe(
@@ -941,7 +983,7 @@ it.effect("search names the calling thread, so an agent can tell its own match a
     expect(fromOlderPeer).toEqual({ matches: [] });
   }).pipe(
     Effect.provide(
-      McpHttpServer.layerThreadToolkit.pipe(
+      configuredThreadToolkit.pipe(
         Layer.provide(Layer.mock(ProviderRegistry.ProviderRegistry)({})),
         Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
         Layer.provide(NodeCrypto.layer),
@@ -1269,7 +1311,7 @@ it.effect.each([
     expect(JSON.stringify(result)).not.toContain("private-");
   }).pipe(
     Effect.provide(
-      McpHttpServer.layerThreadToolkit.pipe(
+      configuredThreadToolkit.pipe(
         Layer.provide(Layer.mock(ProviderRegistry.ProviderRegistry)({})),
         Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
         Layer.provide(NodeCrypto.layer),
@@ -1309,7 +1351,7 @@ it.effect("run_scheduled_task_now reports why a started run failed to dispatch",
     });
   }).pipe(
     Effect.provide(
-      McpHttpServer.layerThreadToolkit.pipe(
+      configuredThreadToolkit.pipe(
         Layer.provide(Layer.mock(ProviderRegistry.ProviderRegistry)({})),
         Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
         Layer.provide(NodeCrypto.layer),

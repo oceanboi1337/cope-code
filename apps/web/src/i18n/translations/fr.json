@@ -13287,5 +13287,18 @@
   "5fa1bf9356566f49": "Ouvrez le chat d’où provient cette capture, puis réessayez.",
   "fe58cbefbe807434": "Réessayez ou supprimez les téléversements de fichiers échoués avant de mettre ce prompt de côté",
   "987dc6b9898eff50": "Exécution du workflow",
-  "cc33fdbe7deb587e": "Sélectionnez d’abord une exécution"
+  "cc33fdbe7deb587e": "Sélectionnez d’abord une exécution",
+  "f3f41faa487ae3c1": "Documentation du projet",
+  "625ad62ac1ab874f": "Bibliothèque de connaissances",
+  "8e5106e092a3ac7c": "Impossible d’accéder à la bibliothèque de connaissances.",
+  "362199c3baf6dd51": "Entrées enregistrées",
+  "b575c45af381290d": "Nouvelle entrée",
+  "c3ea24ac809a5ed5": "Titre",
+  "775a3976ba868128": "Contenu",
+  "0f31440949602034": "Une entrée est limitée à 128 000 caractères.",
+  "f14de2d24f5e4c74": "Confirmer la suppression",
+  "2c5674665579a329": "Supprimer",
+  "1f2eed422f7f4ced": "Bibliothèque de connaissances",
+  "db4d3e833f43864f": "Corrections communes aux projets",
+  "58be1fd8149a7d66": "Importer un fichier texte ou Markdown"
 }

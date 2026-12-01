@@ -3,6 +3,7 @@ import {
   type EnvironmentId,
   type ScopedThreadRef,
   type ThreadId,
+  type ThreadToolOverrides,
 } from "@t3tools/contracts";
 import { contextMenuSourceOf } from "~/contextMenuSource";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -22,6 +23,8 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { isTrailingDoubleClick } from "../Sidebar.logic";
+import { Button } from "../ui/button";
+import { KnowledgeLibrary } from "./KnowledgeLibrary";
 import { Badge } from "../ui/badge";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { toastManager } from "../ui/toast";
@@ -50,6 +53,8 @@ interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
   activeThreadId: ThreadId;
   activeThreadTitle: string;
+  supportsKnowledge?: boolean;
+  toolOverrides?: ThreadToolOverrides | undefined;
   activeThreadLinkOrigin?: string | null | undefined;
   isServerThread: boolean;
   activeProject: EnvironmentProject | null;
@@ -75,6 +80,8 @@ export const ChatHeader = memo(function ChatHeader({
   activeThreadEnvironmentId,
   activeThreadId,
   activeThreadTitle,
+  supportsKnowledge,
+  toolOverrides,
   activeThreadLinkOrigin,
   isServerThread,
   activeProject,
@@ -97,6 +104,7 @@ export const ChatHeader = memo(function ChatHeader({
     AuthOrchestrationOperateScope,
   );
   const canShareWithGuest = useAtomValue(canShareWithGuestAtom(activeThreadEnvironmentId));
+  const setToolOverrides = useOrchestrationCommand(threadEnvironment.setToolOverrides);
   const updateThreadMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, {
     reportFailure: false,
   });
@@ -409,6 +417,34 @@ export const ChatHeader = memo(function ChatHeader({
           ) : null}
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
+      {supportsKnowledge && isServerThread && canOperateThread && !activeThreadLinkOrigin ? (
+        <Button
+          size="sm"
+          variant={toolOverrides?.projectDocumentation ? "secondary" : "ghost"}
+          aria-pressed={toolOverrides?.projectDocumentation === true}
+          onClick={() =>
+            void setToolOverrides({
+              environmentId: activeThreadEnvironmentId,
+              input: {
+                threadId: activeThreadId,
+                toolOverrides: {
+                  ...toolOverrides,
+                  projectDocumentation: !toolOverrides?.projectDocumentation,
+                },
+              },
+            })
+          }
+        >
+          <T>Project docs</T>
+        </Button>
+      ) : null}
+      {supportsKnowledge && isServerThread && activeProject ? (
+        <KnowledgeLibrary
+          key={activeThreadEnvironmentId + activeProject.id}
+          environmentId={activeThreadEnvironmentId}
+          projectId={activeProject.id}
+        />
+      ) : null}
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>
   );

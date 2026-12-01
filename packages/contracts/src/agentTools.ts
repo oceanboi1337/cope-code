@@ -141,6 +141,7 @@ export type DisabledSkillsProjectOverride = typeof DisabledSkillsProjectOverride
  * skipped: a thread switches servers, it never defines one.
  */
 export const ThreadToolOverrides = Schema.Struct({
+  projectDocumentation: Schema.optionalKey(Schema.Boolean),
   mcpServers: Schema.optionalKey(Schema.Record(TrimmedNonEmptyString, Schema.Boolean)),
   skills: Schema.optionalKey(Schema.Record(TrimmedNonEmptyString, Schema.Boolean)),
 });
@@ -172,6 +173,16 @@ export function mcpServerTransportSummary(transport: McpServerTransport): string
 }
 
 // ── Listing ──────────────────────────────────────────────────────────
+
+export const KnowledgeInput = Schema.Struct({
+  collection: Schema.Literals(["documentation", "corrections"]),
+  action: Schema.Literals(["list", "read", "save", "remove"]),
+  title: Schema.optionalKey(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(240))),
+  text: Schema.optionalKey(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(128000))),
+  offset: Schema.optionalKey(Schema.Number.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0))),
+});
+
+export type KnowledgeInput = typeof KnowledgeInput.Type;
 
 export const AgentToolsListInput = Schema.Struct({
   /** Report what this thread's sessions get, its overrides included. */

@@ -645,6 +645,10 @@ function ThreadRouteContent(
     label: "continue thread",
     reportFailure: false,
   });
+  const setToolOverrides = useAtomCommand(
+    threadEnvironment.setToolOverrides,
+    "project documentation",
+  );
   const setThreadRuntimeMode = useAtomCommand(threadEnvironment.setRuntimeMode, {
     label: "set thread runtime mode",
     reportFailure: false,
@@ -1280,6 +1284,25 @@ function ThreadRouteContent(
         header={
           props.inspectorPresentation ? null : (
             <ThreadHeader
+              docsEnabled={selectedThread.toolOverrides?.projectDocumentation === true}
+              onToggleDocs={
+                canOperateThread &&
+                !selectedThread.linkOrigin &&
+                serverConfig?.environment.capabilities.localKnowledge === true
+                  ? () =>
+                      void setToolOverrides({
+                        environmentId: selectedThread.environmentId,
+                        input: {
+                          threadId: selectedThread.id,
+                          toolOverrides: {
+                            ...selectedThread.toolOverrides,
+                            projectDocumentation:
+                              !selectedThread.toolOverrides?.projectDocumentation,
+                          },
+                        },
+                      })
+                  : undefined
+              }
               title={selectedThread.title}
               subtitle={threadStatusLabel ?? headerSubtitle}
               gitControls={threadGitControlProps}

@@ -19,6 +19,8 @@ export function ThreadHeader(props: {
   readonly subtitle: string;
   readonly gitControls: ThreadGitControlsProps;
   readonly onReturnToThread?: () => void;
+  readonly docsEnabled?: boolean;
+  readonly onToggleDocs?: (() => void) | undefined;
   readonly draft?: boolean;
   readonly hasThreadCwd: boolean;
   readonly inspectorMode: ThreadInspectorMode | null;
@@ -44,6 +46,14 @@ export function ThreadHeader(props: {
         },
       ]
     : [];
+  if (props.onToggleDocs)
+    actions.push({
+      accessibilityLabel: gt("Project docs"),
+      icon: "folder",
+      selected: props.docsEnabled === true,
+      onPress: props.onToggleDocs,
+      overflowOnly: true,
+    });
   const menus = [gitMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu !== null);
 
   return (

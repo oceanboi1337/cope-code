@@ -1574,6 +1574,10 @@ export function createServerEnvironmentAtoms<R, E>(
 
   return {
     configValueAtom,
+    manageKnowledge: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:knowledge:manage",
+      tag: WS_METHODS.knowledgeManage,
+    }),
     runStorageCleanup: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:run-storage-cleanup",
       tag: WS_METHODS.serverRunStorageCleanup,

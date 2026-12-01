@@ -1,3 +1,4 @@
+import * as LocalKnowledge from "../knowledge/LocalKnowledge.ts";
 import { makeAssistantStreamingFilter } from "./assistantStreaming.ts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import {
@@ -729,6 +730,7 @@ export const layer: Layer.Layer<
   RunExecutionServiceV2,
   Effect.gen(function* () {
     const scope = yield* Effect.scope;
+    const localKnowledge = yield* LocalKnowledge.TurnKnowledge;
     const checkpointService = yield* CheckpointService.CheckpointServiceV2;
     const eventSink = yield* EventSink.EventSinkV2;
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
@@ -2288,6 +2290,22 @@ export const layer: Layer.Layer<
           mcpAppModelContext,
           input.run.threadId,
         );
+        const knowledge =
+          !input.appThread.linkOrigin &&
+          !input.resume &&
+          !input.message.text.trimStart().startsWith("/")
+            ? yield* localKnowledge
+                .search(
+                  input.appThread.projectId,
+                  input.message.text,
+                  input.appThread.toolOverrides?.projectDocumentation === true,
+                )
+                .pipe(
+                  Effect.catch(() =>
+                    Effect.logWarning("Local knowledge retrieval failed.").pipe(Effect.as([])),
+                  ),
+                )
+            : [];
         const turnInput = {
           appThread: input.appThread,
           threadId: input.run.threadId,
@@ -2305,7 +2323,17 @@ export const layer: Layer.Layer<
           attemptId: input.attemptId,
           rootNodeId: input.rootNode.id,
           providerThread: input.providerThread,
-          message: input.message,
+          message:
+            knowledge.length === 0
+              ? input.message
+              : {
+                  ...input.message,
+                  text:
+                    "Retrieved local reference material:\n" +
+                    knowledge.join("\n\n") +
+                    "\n\nUser request:\n" +
+                    input.message.text,
+                },
           modelSelection: input.modelSelection,
           runtimePolicy: input.runtimePolicy,
           ...(appContext.length === 0 ? {} : { appContext }),

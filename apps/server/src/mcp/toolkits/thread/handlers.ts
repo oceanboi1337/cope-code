@@ -1,3 +1,5 @@
+import { manage } from "../../../knowledge/LocalKnowledge.ts";
+import { ServerConfig } from "../../../config.ts";
 import {
   type CommandId,
   type RuntimeRequestId,
@@ -112,6 +114,29 @@ const writesThread = <P extends { readonly threadId?: ThreadId | undefined }, A,
 ) => McpToolAccess.writesThreads((params: P) => [params.threadId], handle);
 
 export const layer = McpToolAccess.toLayer(ThreadToolkit, {
+  local_knowledge: McpToolAccess.writesEnvironment((input) =>
+    Effect.gen(function* () {
+      const { caller } = yield* readCaller();
+      if (!caller)
+        return yield* new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message: "Open a project chat to manage local knowledge.",
+        });
+      const config = yield* ServerConfig;
+      return yield* manage(config.stateDir, caller.projectId, input).pipe(
+        Effect.mapError(
+          (error) =>
+            new OrchestratorMcpFailure({
+              code: "invalid_request",
+              message:
+                error.cause instanceof Error
+                  ? error.cause.message
+                  : "Could not update local knowledge.",
+            }),
+        ),
+      );
+    }),
+  ),
   run_scheduled_task_now: McpToolAccess.writesEnvironment((input) =>
     Effect.gen(function* () {
       const scheduler = yield* ScheduledTasks.ScheduledTaskService;

@@ -2,6 +2,14 @@
 
 Use the composer to send prompts, attach files, reference threads or pull requests, invoke skills, and steer or queue follow-ups.
 
+## Local knowledge
+
+In a project chat, open **Knowledge library** beside the title. Choose **Project docs**, import a text or Markdown file or paste its contents, then save. Turn on **Project docs** in each chat where you want the agent to use those sources. Import the file again under the same title to refresh its saved copy.
+
+The **Cross-project corrections** collection holds lessons for your agents on this T3 server. For example, ask an agent to remember to check the lockfile before choosing a package manager. You can review, edit, or remove its entries in the library. Agents can save corrections from full-access chats.
+
+The server searches its local index when you send a new prompt. Matching passages go to the provider handling the chat. Turning off project docs stops new documentation lookups. Passages already sent remain in the conversation.
+
 ## Limits and large pastes
 
 - **Message length**: Up to 120,000 characters.

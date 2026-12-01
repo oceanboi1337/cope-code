@@ -10,6 +10,7 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as LocalKnowledge from "./knowledge/LocalKnowledge.ts";
 import { listAgentTools } from "./mcp/resolveAgentTools.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
@@ -2913,6 +2914,16 @@ export const layerWsRpc = (
         [WS_METHODS.peerLinksAnswerRequest]: (input) =>
           Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
             Effect.andThen(peerLinkRequests.answer(input)),
+          ),
+        [WS_METHODS.knowledgeManage]: ({ projectId, entry }) =>
+          LocalKnowledge.manage(config.stateDir, projectId, entry).pipe(
+            Effect.mapError(
+              (cause) =>
+                new AgentToolsListError({
+                  message: "Could not access the local knowledge library.",
+                  cause,
+                }),
+            ),
           ),
         [WS_METHODS.toolsList]: Effect.fnUntraced(function* (input) {
           const thread =
