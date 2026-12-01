@@ -74,9 +74,8 @@ function LibraryEditor({ environmentId, projectId }: Target) {
       await action();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
   };
   const loadTitles = async (which: KnowledgeInput["collection"]) => {
     const rows: string[] = [];
